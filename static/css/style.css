@@ -51,6 +51,41 @@ body {
   overflow-x: hidden;
 }
 
+/* ── Light Mode ──────────────────────────────────────── */
+body.light-mode {
+  --bg-base:       #f0f4f8;
+  --bg-surface:    #e8eef7;
+  --bg-card:       #ffffff;
+  --bg-card-hover: #f1f5fd;
+  --bg-glass:      rgba(255,255,255,0.92);
+  --border:        rgba(79,142,247,0.18);
+  --border-hover:  rgba(79,142,247,0.38);
+  --text-primary:  #0f172a;
+  --text-secondary:#334155;
+  --text-muted:    #64748b;
+  --shadow-card:   0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-hover:  0 10px 44px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+}
+body.light-mode .header-title h1 {
+  background: linear-gradient(90deg, #0f172a 0%, #334155 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+body.light-mode .ambient-orb { opacity: 0.3; }
+body.light-mode .skeleton {
+  background: linear-gradient(90deg, #dde4f0 25%, #eef1f8 50%, #dde4f0 75%);
+  background-size: 200% 100%;
+}
+body.light-mode .card-content code {
+  background: rgba(79,142,247,0.08);
+  border-color: rgba(79,142,247,0.18);
+  color: #2563eb;
+}
+body.light-mode .toast {
+  background: #ffffff;
+}
+
 /* ── Ambient orbs ──────────────────────────────────────────── */
 .ambient-orb {
   position: fixed;
@@ -154,6 +189,42 @@ body {
   background: var(--accent-glow);
 }
 
+/* ── Theme Toggle ──────────────────────────────── */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+.theme-toggle input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0; height: 0;
+  pointer-events: none;
+}
+.toggle-track {
+  position: relative;
+  width: 44px; height: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  border-radius: 999px;
+  transition: background var(--transition), border-color var(--transition);
+  flex-shrink: 0;
+}
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  transition: transform var(--transition);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.theme-toggle input:checked ~ .toggle-track { background: var(--accent-glow); border-color: var(--accent); }
+.theme-toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(20px); }
+.toggle-label-icon { font-size: 0.88rem; line-height: 1; }
+
 /* ── Toolbar ───────────────────────────────────────────────── */
 .toolbar {
   display: flex;
@@ -164,6 +235,7 @@ body {
   margin-bottom: 28px;
 }
 .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 10px; }
 .search-wrap { position: relative; }
 .search-wrap svg {
   position: absolute; left: 12px; top: 50%;
@@ -250,6 +322,33 @@ body {
 .btn-refresh.loading .spinner { display: block; }
 .btn-refresh.loading .refresh-icon { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Export CSV Button ──────────────────────────── */
+.btn-export {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  height: 40px;
+  padding: 0 18px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn-export:hover {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 4px 16px var(--accent-glow);
+  transform: translateY(-1px);
+}
+.btn-export:active { transform: translateY(0); }
 
 /* ── Stats Bar ─────────────────────────────────────────────── */
 .stats-bar {
@@ -399,6 +498,7 @@ body {
   gap: 12px;
   flex-wrap: wrap;
 }
+.card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-link {
   align-items: center;
   color: var(--text-muted);
@@ -430,6 +530,34 @@ body {
   border-color: var(--twitter);
   box-shadow: 0 2px 14px rgba(29,155,240,0.22);
   transform: translateY(-1px);
+}
+
+/* ── Copy Button ────────────────────────────────── */
+.btn-copy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  transition: all var(--transition);
+}
+.btn-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+  transform: translateY(-1px);
+}
+.btn-copy.copied {
+  border-color: #10b981;
+  color: #10b981;
+  background: rgba(16,185,129,0.10);
 }
 
 /* ── Modal ─────────────────────────────────────────────────── */

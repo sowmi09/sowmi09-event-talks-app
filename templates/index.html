@@ -36,6 +36,15 @@
       </div>
       <div class="header-meta">
         <span class="last-updated" id="last-updated" aria-live="polite"></span>
+
+        <!-- ── Theme Toggle ──────────────────────────── -->
+        <label class="theme-toggle" for="theme-switch" title="Toggle light / dark mode">
+          <span class="toggle-label-icon" aria-hidden="true">🌙</span>
+          <input type="checkbox" id="theme-switch" role="switch" aria-label="Toggle colour theme" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label-icon" aria-hidden="true">☀️</span>
+        </label>
+
         <a class="header-source-link"
            href="https://cloud.google.com/bigquery/docs/release-notes"
            target="_blank" rel="noopener"
@@ -72,15 +81,25 @@
           <!-- Pills injected by JS -->
         </div>
       </div>
-      <button class="btn-refresh" id="refresh-btn" type="button" aria-label="Refresh release notes">
-        <div class="spinner" aria-hidden="true"></div>
-        <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="23 4 23 10 17 10"/>
-          <polyline points="1 20 1 14 7 14"/>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-        </svg>
-        Refresh
-      </button>
+      <div class="toolbar-right">
+        <button class="btn-export" id="export-btn" type="button" aria-label="Export visible entries to CSV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export CSV
+        </button>
+        <button class="btn-refresh" id="refresh-btn" type="button" aria-label="Refresh release notes">
+          <div class="spinner" aria-hidden="true"></div>
+          <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
     </div>
 
     <!-- ── Stats bar ────────────────────────────────────────────── -->

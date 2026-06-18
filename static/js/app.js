@@ -17,6 +17,8 @@ const state = {
 /* ── DOM Refs ──────────────────────────────────────────────── */
 const feed         = document.getElementById('release-feed');
 const refreshBtn   = document.getElementById('refresh-btn');
+const exportBtn    = document.getElementById('export-btn');
+const themeSwitch  = document.getElementById('theme-switch');
 const searchInput  = document.getElementById('search-input');
 const lastUpdated  = document.getElementById('last-updated');
 const totalCount   = document.getElementById('total-count');
@@ -180,8 +182,16 @@ function renderFeed() {
   // Card click → select/deselect
   feed.querySelectorAll('.release-card').forEach(card => {
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.btn-tweet') || e.target.closest('.card-link')) return;
+      if (e.target.closest('.btn-tweet') || e.target.closest('.btn-copy') || e.target.closest('.card-link')) return;
       card.classList.toggle('selected');
+    });
+  });
+
+  // Copy button
+  feed.querySelectorAll('.btn-copy').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyToClipboard(btn.dataset.plain, btn);
     });
   });
 
@@ -196,7 +206,8 @@ function renderFeed() {
 
 function renderCard(r) {
   const color     = typeColor(r.type);
-  const safeTweet = (r.tweet_text || '').replace(/"/g, '&quot;');
+  const safeTweet = (r.tweet_text  || '').replace(/"/g, '&quot;');
+  const safePlain = (r.plain_text  || '').replace(/"/g, '&quot;');
   return `
     <div class="release-card" style="--type-color:${color}" data-id="${r.id}">
       <div class="card-header">
@@ -214,12 +225,21 @@ function renderCard(r) {
           </svg>
           View on docs
         </a>
-        <button class="btn-tweet" data-tweet="${safeTweet}" aria-label="Post this update to X">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-          </svg>
-          Post to X
-        </button>
+        <div class="card-actions">
+          <button class="btn-copy" data-plain="${safePlain}" aria-label="Copy plain text to clipboard">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="4" rx="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            </svg>
+            Copy
+          </button>
+          <button class="btn-tweet" data-tweet="${safeTweet}" aria-label="Post this update to X">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            Post to X
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -267,8 +287,54 @@ function postTweet() {
   showToast('X composer opened!', 'success', '🐦');
 }
 
-/* ── Event Listeners ─────────────────────────────────────────── */
+/* ── Copy to Clipboard ─────────────────────────────── */
+async function copyToClipboard(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = originalHTML; btn.classList.remove('copied'); }, 2000);
+    showToast('Copied to clipboard!', 'success', '📋');
+  } catch {
+    showToast('Copy failed — try selecting manually.', 'error', '❌');
+  }
+}
+
+/* ── Export to CSV ───────────────────────────────── */
+function exportToCSV() {
+  if (!state.filtered.length) {
+    showToast('No entries to export.', 'info', 'ℹ️');
+    return;
+  }
+  const esc  = v => `"${(v || '').replace(/"/g, '""')}"`;
+  const headers = ['Date', 'Type', 'Plain Text', 'Link'];
+  const rows    = state.filtered.map(r =>
+    [esc(r.date), esc(r.type), esc(r.plain_text), esc(r.link)].join(',')
+  );
+  const csv  = [headers.join(','), ...rows].join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {
+    href: url,
+    download: `bq-release-notes-${new Date().toISOString().slice(0, 10)}.csv`,
+  });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  const n = state.filtered.length;
+  showToast(`Exported ${n} entr${n === 1 ? 'y' : 'ies'} to CSV.`, 'success', '📥');
+}
+
+/* ── Event Listeners ─────────────────────────────────── */
 refreshBtn.addEventListener('click', () => fetchReleases(true));
+exportBtn.addEventListener('click', exportToCSV);
+
+themeSwitch.addEventListener('change', () => {
+  document.body.classList.toggle('light-mode', themeSwitch.checked);
+  localStorage.setItem('bq-theme', themeSwitch.checked ? 'light' : 'dark');
+});
 
 searchInput.addEventListener('input', (e) => {
   state.searchQuery = e.target.value;
@@ -288,5 +354,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('open')) closeTweetModal();
 });
 
-/* ── Boot ──────────────────────────────────────────────────── */
+/* ── Boot ──────────────────────────────────────────── */
+// Restore saved colour theme
+if (localStorage.getItem('bq-theme') === 'light') {
+  themeSwitch.checked = true;
+  document.body.classList.add('light-mode');
+}
+
 fetchReleases(false);
